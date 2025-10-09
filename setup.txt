@@ -1,0 +1,2 @@
+Pull data-
+  scp benjad@greatlakes-xfer.arc-ts.umich.edu:/nfs/turbo/umms-corfas/BB_RNASeq_2018/nfRNA_results/star_salmon/deseq2_qc/deseq2.dds.RData ./datan
