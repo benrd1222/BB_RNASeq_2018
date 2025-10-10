@@ -70,7 +70,8 @@ res_list <- map(results_dds_names, ~ results(dds, name = .x))
 names(res_list) <- results_dds_names
 
 # Mapping annotations to genes
-
+#TODO: Make a more streamlined mapping of a set of annotation to each MGI in our
+# actual data set, the summarize
 ensembl <- useEnsembl(biomart = "genes", dataset = "mmusculus_gene_ensembl")
 listensembl <- useEnsembl(biomart = "genes")
 
@@ -306,7 +307,7 @@ gsea_util <- function(result, names, ont = "BP", x = 1) {
   write.csv(gse@result, "./Results/GSEA/{name}.csv")
 
   png(
-    "Results/GSEA/dotplo_{name}.png",
+    "Results/GSEA/dotplot_{name}.png",
     width = 800,
     height = 800,
     units = "px",
@@ -320,7 +321,8 @@ gsea_util <- function(result, names, ont = "BP", x = 1) {
 walk2(res_list, res_dds_list, ~ gsea_util(.x, .y, x = 12))
 
 # Venn Diagrams --------------
-
+# only need Venn Diagrams if you have multiple results groups that you would like
+# to compare
 venn <- function(
   sets,
   cols,
@@ -379,68 +381,3 @@ venn <- function(
     cat.fontfamily = "serif"
   )
 }
-
-## UP OE vs Control & Young vs Control
-
-set1 <- res_workable$Group_Ntf3_OE_61_vs_Control_61 %>%
-  dplyr::filter(dir == "UP")
-
-set2 <- res_workable$Group_WT_10_vs_Control_61 %>%
-  dplyr::filter(dir == "UP")
-
-sets <- list(rownames(set1), rownames(set2))
-
-venn(
-  sets,
-  titles = c("Over Expressor\nvs Control", "Young\nvs Control"),
-  cols = c("#C06832", "#C01800"),
-  fp = "./Results/UP_same_OE_Young.png"
-)
-
-overlap <- data.frame(
-  "OE" = set1[
-    set1$external_gene_name %in% set2$external_gene_name,
-  ]$log2FoldChange,
-  "Young" = set2[
-    set2$external_gene_name %in% set1$external_gene_name,
-  ]$log2FoldChange,
-  "external_gene_name" = set2[
-    set2$external_gene_name %in% set1$external_gene_name,
-  ]$external_gene_name,
-  "Description" = set2[set2$description %in% set1$description, ]$description
-)
-
-write.csv(overlap, file = "Results/UP_same_OE_Young.csv")
-
-
-## DOWN OE vs Control & Young vs Control
-
-set1 <- res_workable$Group_Ntf3_OE_61_vs_Control_61 %>%
-  dplyr::filter(dir == "DOWN")
-
-set2 <- res_workable$Group_WT_10_vs_Control_61 %>%
-  dplyr::filter(dir == "DOWN")
-
-sets <- list(rownames(set1), rownames(set2))
-
-venn(
-  sets,
-  titles = c("Over Expressor\nvs Control", "Young\nvs Control"),
-  cols = c("#007185", "#ACD3A8"),
-  fp = "./Results/DOWN_same_OE_Young.png"
-)
-
-overlap <- data.frame(
-  "OE" = set1[
-    set1$external_gene_name %in% set2$external_gene_name,
-  ]$log2FoldChange,
-  "Young" = set2[
-    set2$external_gene_name %in% set1$external_gene_name,
-  ]$log2FoldChange,
-  "external_gene_name" = set2[
-    set2$external_gene_name %in% set1$external_gene_name,
-  ]$external_gene_name,
-  "Description" = set2[set2$description %in% set1$description, ]$description
-)
-
-write.csv(overlap, file = "Results/DOWN_same_OE_Young.csv")
