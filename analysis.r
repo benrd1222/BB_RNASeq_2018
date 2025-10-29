@@ -1,5 +1,4 @@
 # Load Libraries and data -----
-
 library(conflicted)
 library(DESeq2)
 library(tidyverse)
@@ -11,7 +10,6 @@ library(gridtext)
 library(clusterProfiler)
 library(BiocParallel)
 library(VennDiagram)
-library(glue)
 
 load("./data/deseq2.dds.Rdata")
 # Need to add a little more meta data to the dds object and a different design
@@ -302,7 +300,7 @@ gsea_util <- function(result, names, ont = "BP", x = 1) {
     BPPARAM = bp_param
   )
 
-  saveRDS(gse, glue("./results/GSEA/{name}.rds"))
+  saveRDS(gse, str_glue("./results/GSEA/{name}.rds"))
 
   write.csv(gse@result, "./Results/GSEA/{name}.csv")
 
